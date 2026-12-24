@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071619">
+  <title>寄给你的新一年 · New Year Folded Atlas</title>
+  <link rel="icon" href="./assets/vector/newyear-seal.svg">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;color:#fff3dd;background:#071619;
+      font:17px/1.8 Georgia,"Songti SC","SimSun",serif}
+    /* 背景：午夜蓝雪湖，右上方留给 .sky 画布上的实时烟花（原图的静态手绘烟花已在 festive-night-v3 里抹成干净夜空） */
+    body:before{content:"";position:fixed;inset:0;z-index:-5;
+      background:url('./assets/newyear/festive-night-v3.jpg') 100% 0/118% auto no-repeat,linear-gradient(#0a1d33,#071619)}
+    /* 实时烟花画布：在背景图之上，压暗层、金箔与文字之下 */
+    .sky{position:fixed;inset:0;width:100%;height:100%;z-index:-4;pointer-events:none}
+    /* 左侧压暗给标题；右上和左下各带一点暖色 */
+    body:after{content:"";position:fixed;inset:0;z-index:-3;
+      background:
+        radial-gradient(120% 90% at 100% 0%,#f6b24a26 0%,#f6b24a00 55%),
+        radial-gradient(90% 70% at 0% 100%,#7a1a2038 0%,#7a1a2000 60%),
+        linear-gradient(100deg,#03121cf0 0%,#04162bc2 30%,#061a2c80 46%,#061a2c4d 58%,#061a2c1f 100%)}
+    /* 金箔：两层不同大小、不同速度的落点，循环平移一个贴图高度 */
+    .flecks{position:fixed;left:0;right:0;top:calc(var(--tile)*-1);bottom:0;z-index:-2;pointer-events:none;
+      --tile:540px;background-size:460px var(--tile);opacity:.75;animation:fall 30s linear infinite;
+      background-image:
+        radial-gradient(circle at 8% 6%,#ffe9b5 0 1.5px,#0000 2.4px),
+        radial-gradient(circle at 31% 17%,#ffd27a 0 1.1px,#0000 1.9px),
+        radial-gradient(circle at 57% 9%,#ffe9b5 0 1.3px,#0000 2.1px),
+        radial-gradient(circle at 83% 21%,#ffc35c 0 1.6px,#0000 2.5px),
+        radial-gradient(circle at 19% 34%,#ffd27a 0 1.2px,#0000 2px),
+        radial-gradient(circle at 46% 41%,#ffe9b5 0 1.7px,#0000 2.6px),
+        radial-gradient(circle at 72% 37%,#ffd27a 0 1px,#0000 1.8px),
+        radial-gradient(circle at 91% 52%,#ffe9b5 0 1.4px,#0000 2.2px),
+        radial-gradient(circle at 12% 58%,#ffc35c 0 1.3px,#0000 2.1px),
+        radial-gradient(circle at 38% 63%,#ffe9b5 0 1.1px,#0000 1.9px),
+        radial-gradient(circle at 63% 57%,#ffd27a 0 1.5px,#0000 2.4px),
+        radial-gradient(circle at 79% 71%,#ffe9b5 0 1.2px,#0000 2px),
+        radial-gradient(circle at 26% 79%,#ffd27a 0 1.6px,#0000 2.5px),
+        radial-gradient(circle at 52% 86%,#ffc35c 0 1.1px,#0000 1.9px),
+        radial-gradient(circle at 88% 91%,#ffe9b5 0 1.4px,#0000 2.2px),
+        radial-gradient(circle at 5% 94%,#ffd27a 0 1.2px,#0000 2px)}
+    .flecks.far{--tile:760px;background-size:700px var(--tile);opacity:.42;animation-duration:47s;animation-delay:-19s}
+    /* 暖金串灯：左上角一串细线小灯，从屏幕顶端垂下，明灭闪烁 */
+    .lights{position:fixed;left:24px;top:0;width:560px;height:70px;z-index:-1;pointer-events:none;overflow:visible}
+    .bulb{animation:twinkle 2.8s ease-in-out infinite}
+    @keyframes fall{to{transform:translateY(var(--tile))}}
+    @keyframes twinkle{0%,100%{opacity:.45}50%{opacity:1}}
+    main{display:flex;gap:clamp(36px,8vw,148px);align-items:center;padding:4svh 4vw}
+    section{position:relative;isolation:isolate;max-width:32em}
+    /* 标题背后再压一层柔和的暗影，免得背景里的孔明灯和烟花顶到字上 */
+    section:before{content:"";position:absolute;inset:-20% -36% -18% -48%;z-index:-1;pointer-events:none;
+      background:radial-gradient(closest-side,#020c18c4 0%,#020c1896 52%,#020c1800 100%)}
+    header{color:#d7b780;font:bold 12px/1.7 Georgia,serif;letter-spacing:.24em}
+    h1{font-weight:normal;font-size:clamp(40px,min(5vw,8svh),82px);line-height:1.35;letter-spacing:.075em;margin:.45em 0 .27em;text-shadow:0 4px 22px #0007}
+    p{color:#e0d3bc;margin:0 0 2em;letter-spacing:.05em}
+    nav{display:flex;gap:15px;flex-wrap:wrap}
+    a{color:#e1bd84;text-decoration:none}
+    nav a{display:inline-block;color:#ffe7b8;padding:.54em 1.2em;border:1px solid #dfbd84af;
+      background:#12253acc;letter-spacing:.07em;box-shadow:0 3px 14px #0003}
+    nav a:first-child{background:#821e24;box-shadow:inset 0 0 0 3px #821e24,inset 0 0 0 4px #c8a05c8c}
+    a:hover,a:focus-visible{filter:brightness(1.24)}
+    footer{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin-top:20px;font-size:14px;letter-spacing:.055em}
+    .make{display:inline-flex;align-items:center;gap:.55em;padding:5px 2px;color:#e9c98f;border-bottom:1px solid #c9a25e66}
+    .make svg{width:16px;height:16px;flex:none}
+    .preview{position:relative;container-type:inline-size;display:block;width:min(40vw,50svh,480px);aspect-ratio:2/3;background:#030c10;
+      outline:1px solid #b28e54;outline-offset:5px;box-shadow:0 10px 55px #0009,0 0 70px #e79a3a2e}
+    .preview img{display:block;width:100%;height:100%;object-fit:cover}
+    /* 顶部压一层很淡的深蓝渐变；字后面再单独垫一块暗影，烟花不至于被整片压暗 */
+    .preview:before{content:"";position:absolute;inset:0 0 auto 0;height:30%;z-index:1;pointer-events:none;
+      background:linear-gradient(180deg,#030c1c99 0%,#030c1c4d 40%,#030c1c00 100%)}
+    .preview-caption{position:absolute;left:0;right:0;top:11.5%;z-index:2;padding:0 7%;text-align:center;
+      color:#fff1cf;font:400 clamp(13px,4.25cqw,22px)/1.4 "Songti SC","SimSun",Georgia,serif;
+      letter-spacing:.12em;text-shadow:0 2px 12px #03101e,0 0 22px #f3b54a59;pointer-events:none}
+    .preview-caption:before{content:"";position:absolute;inset:-110% 3%;z-index:-1;
+      background:radial-gradient(closest-side,#020b18e6 0%,#020b18a6 55%,#020b1800 100%)}
+    /* 车票角标：把公历跨年的日期钉在画面上，也说明这张卡片可以点 */
+    .ticket{position:absolute;left:5%;right:5%;bottom:4.5%;z-index:2;display:flex;align-items:center;gap:.7em;
+      padding:.55em .8em;color:#f6dca4;font:600 clamp(12px,3.1cqw,14px)/1 Georgia,serif;letter-spacing:.14em;
+      background:#06152bd9;border:1px solid #c9a25e99;border-radius:3px;box-shadow:0 4px 18px #0008}
+    .ticket i{font-style:normal;color:#c9a25e}
+    .ticket em{margin:0 .4em 0 1em;font-style:normal;color:#d7b780}
+    /* 登车提示做成细金边小方签，不抢左侧唯一的暗红主按钮 */
+    .ticket .board{display:inline-flex;align-items:center;gap:.4em;margin-left:auto;padding:.4em .7em;
+      border:1px solid #c9a25e;border-radius:2px;color:#ffe7b8;letter-spacing:.1em}
+    .ticket .board svg{width:.72em;height:.72em;flex:none}
+    /* 卡片较窄时（手机竖屏）车票只留日期和登车按钮 */
+    @container (max-width:400px){.ticket em{display:none}}
+    @media(max-height:640px){.lights{display:none}}
+    @media(max-width:780px) and (orientation:portrait),(max-aspect-ratio:4/5){
+      body:before{background-size:auto 100%}
+      /* 竖屏时标题在顶部，背景里的烟花正好在后面：顶部再压一层渐变 */
+      body:after{background:linear-gradient(180deg,#020c18e6 0%,#020c18b3 15%,#020c1800 32%),
+        radial-gradient(90% 70% at 0% 100%,#7a1a2038 0%,#7a1a2000 60%)}
+      .lights{display:none}
+      main{flex-direction:column;gap:22px;padding:calc(env(safe-area-inset-top) + 16px) 3vw calc(env(safe-area-inset-bottom) + 8px)}
+      section{text-align:center;display:contents}
+      section:before{display:none}
+      header{font-size:11px;letter-spacing:.2em}
+      h1{font-size:min(8vw,37px);margin:-12px 0 0;letter-spacing:.045em}
+      h1 br{display:none}
+      p{display:none}
+      nav,footer{order:1;justify-content:center;gap:10px}
+      nav a{padding:.52em .9em;font-size:15px}
+      footer{margin-top:-14px;font-size:13px}
+      .preview{width:min(91vw,max(175px,calc((100svh - 234px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2 / 3)))}
+    }
+    @media(max-height:540px) and (orientation:landscape){
+      main{padding:10px 3vw;gap:5vw}
+      h1{font-size:clamp(26px,8svh,42px)}
+      p{font-size:14px;margin-bottom:1em}
+      nav a{font-size:14px;padding:.42em .78em}
+      footer{margin-top:10px;font-size:13px}
+    }
+    @media(prefers-reduced-motion:reduce){.flecks,.bulb{animation:none}}
+  </style>
+</head>
+<body>
+  <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+  <div class="flecks far" aria-hidden="true"></div>
+  <div class="flecks" aria-hidden="true"></div>
+  <svg class="lights" viewBox="0 0 560 70" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="bulb"><circle r="7.5" fill="#ffb45a" opacity=".28"/><circle r="2.1" fill="#ffe9b5"/></g>
+    </defs>
+    <path d="M-10-4Q280 78 570-4" fill="none" stroke="#c9a25e" stroke-opacity=".7" stroke-width="1"/>
+    <use href="#bulb" x="36.4" y="8.1" class="bulb"/><use href="#bulb" x="82.8" y="18" class="bulb" style="animation-delay:-.5s"/>
+    <use href="#bulb" x="129.2" y="25.9" class="bulb" style="animation-delay:-1.1s"/><use href="#bulb" x="175.6" y="31.7" class="bulb" style="animation-delay:-1.7s"/>
+    <use href="#bulb" x="222" y="35.4" class="bulb" style="animation-delay:-2.2s"/><use href="#bulb" x="268.4" y="36.9" class="bulb" style="animation-delay:-.3s"/>
+    <use href="#bulb" x="314.8" y="36.4" class="bulb" style="animation-delay:-.9s"/><use href="#bulb" x="361.2" y="33.8" class="bulb" style="animation-delay:-1.4s"/>
+    <use href="#bulb" x="407.6" y="29.1" class="bulb" style="animation-delay:-2s"/><use href="#bulb" x="454" y="22.2" class="bulb" style="animation-delay:-2.5s"/>
+    <use href="#bulb" x="500.4" y="13.3" class="bulb" style="animation-delay:-.7s"/><use href="#bulb" x="546.8" y="2.3" class="bulb" style="animation-delay:-1.3s"/>
+  </svg>
+  <main>
+    <section>
+      <header>✦ &nbsp; 2026 — 2027 · NEW YEAR FOLDED ATLAS</header>
+      <h1>寄给你的<br>新一年</h1>
+      <p>轻点小火车，翻过这一夜的雪与烟花，驶向新年晨光。</p>
+      <nav aria-label="跨年绘本">
+        <a href="./previews/New-Year-Sample.html?explore=1">走进书里</a>
+        <a href="./previews/New-Year-Sample.html">自己翻阅</a>
+      </nav>
+      <footer><a class="make" href="./New-Year-Folded-Atlas.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.5 7.5l3 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>做一本送给 TA</a></footer>
+    </section>
+    <a class="preview" href="./previews/New-Year-Sample.html?explore=1" aria-label="走进立体书：跨年专列，点击登车">
+      <img src="./film/train-poster-ny.jpg" alt="停靠在雪夜钟楼小站的跨年列车">
+      <span class="preview-caption" lang="zh-CN">跨年专列，只卖两张票。</span>
+      <span class="ticket" aria-hidden="true"><span>DEC 31</span><i>→</i><span>JAN 01</span><em>NO.2027</em><span class="board">点击登车<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+    </a>
+  </main>
+  <script>
+  // Live fireworks behind the page, after the reference piece 星火跨年夜:
+  // rockets climb into the midnight sky and open into pink palms, ice-blue
+  // chrysanthemums with gold tips, champagne / rose-gold double rings, gold
+  // brocade willows and emerald / violet shells — silky three-zone trails,
+  // crackle, glitter dust and bloom flashes.
+  (() => {
+    'use strict';
+    const canvas = document.getElementById('sky');
+    if (!canvas || !canvas.getContext) return;
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { canvas.remove(); return; }
+    const ctx = canvas.getContext('2d');
+
+    const TAU = Math.PI * 2, GOLDEN = (1 + Math.sqrt(5)) / 2;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+    // Painted glow sprites (white core → colour → transparent) for flashes and heads.
+    function glow(inner, mid, outer) {
+      const c = document.createElement('canvas'); c.width = c.height = 48;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      grad.addColorStop(0, inner); grad.addColorStop(.28, mid);
+      grad.addColorStop(.62, outer); grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 48, 48);
+      return c;
+    }
+    const GLOW = {
+      gold: glow('rgba(255,255,240,1)', 'rgba(255,222,135,.75)', 'rgba(230,132,36,.18)'),
+      amber: glow('rgba(255,248,215,1)', 'rgba(255,190,82,.72)', 'rgba(200,82,20,.18)'),
+      pink: glow('rgba(255,255,255,1)', 'rgba(255,155,214,.82)', 'rgba(255,58,150,.22)'),
+      ice: glow('rgba(255,255,255,1)', 'rgba(162,226,255,.8)', 'rgba(110,140,255,.22)'),
+      jade: glow('rgba(255,255,255,1)', 'rgba(150,255,190,.8)', 'rgba(40,190,110,.22)'),
+      violet: glow('rgba(255,255,255,1)', 'rgba(196,160,255,.8)', 'rgba(120,70,255,.22)')
+    };
+
+    let W = 0, H = 0, DPR = 1, S = 1, density = .62, mobile = false, dirty = false;
+    let budget = 280, glitterCap = 420;
+    let poster = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
+    let heading = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
+    const rockets = [], strands = [], glitters = [], flashes = [];
+    let time = 0, nextShot = .4, shotIdx = 0;
+
+    function measure() {
+      W = window.innerWidth; H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      mobile = H > W || W < 620;
+      S = clamp(Math.min(W, H) / 720, mobile ? .62 : .62, 1.28);
+      density = mobile ? .4 : .62;
+      budget = mobile ? 150 : 280;
+      glitterCap = mobile ? 240 : 420;
+      const p = document.querySelector('.preview'); if (p) poster = p.getBoundingClientRect();
+      const h = document.querySelector('section'); if (h && h.getBoundingClientRect().width) heading = h.getBoundingClientRect();
+    }
+
+    function spawnStrand(o) {
+      if (strands.length >= budget) return;
+      const trailLen = o.trailLen || 12;
+      strands.push({
+        x: o.x, y: o.y, vx: o.vx, vy: o.vy, gravity: o.gravity, drag: o.drag,
+        life: o.life, maxLife: o.life, width: o.width,
+        head: o.head, mid: o.mid, tail: o.tail, sprite: o.sprite,
+        shed: o.shed || 0, crackle: !!o.crackle,
+        tx: new Float32Array(trailLen).fill(o.x), ty: new Float32Array(trailLen).fill(o.y),
+        trailLen, headIdx: 0, acc: 0
+      });
+    }
+    function spawnGlitter(x, y, color, life) {
+      if (glitters.length >= glitterCap) return;
+      const l = life * rand(.65, 1.35);
+      glitters.push({
+        x, y, vx: rand(-13, 13) * S, vy: rand(-32, -8) * S,
+        life: l, maxLife: l, size: rand(1.2, 2.6) * S, color, phase: rand(0, TAU)
+      });
+    }
+
+    // One shell: Fibonacci sphere of strands, scaled by k (grid size in CSS px).
+    function burst(type, x, y, k) {
+      const ring = (count, o) => {
+        count = Math.max(8, Math.round(count * density));
+        for (let i = 0; i < count; i++) {
+          const theta = TAU * i / GOLDEN + (o.jitter ? rand(-o.jitter, o.jitter) : 0);
+          const phi = Math.acos(1 - 2 * (i + .5) / count);
+          const dx = Math.sin(phi) * Math.cos(theta), dy = Math.cos(phi), dz = Math.sin(phi) * Math.sin(theta);
+          const sp = (o.speed + Math.random() * o.spread) * k * (o.slow && i % 3 === 0 ? o.slow : 1);
+          const gold = o.tip && i % o.tip === 0;
+          const rose = o.rose && i % 3 === 0;
+          spawnStrand({
+            x: x + dx * 10 * k, y: y - dy * 10 * k,
+            vx: dx * sp,
+            vy: o.lift ? -dy * sp * .92 - o.lift * k : -dy * sp,
+            gravity: o.gravity * k, drag: o.drag,
+            life: o.life[0] + Math.random() * o.life[1],
+            width: (o.width + (o.widthJit || 0) * Math.random()) * k,
+            head: gold ? (o.tipHead || '#fff4c4') : o.head,
+            mid: gold ? (o.tipMid || '#ffd480') : rose ? (o.roseMid || '#ff9ec8') : o.mid,
+            tail: o.tail,
+            sprite: gold ? 'gold' : rose ? (o.roseSprite || 'pink') : o.sprite,
+            shed: o.shed, crackle: gold || rose ? true : !!o.crackle,
+            trailLen: o.trailLen
+          });
+        }
+      };
+
+      if (type === 'palm_pink') {
+        flashes.push({ x, y, r: 175 * k, age: 0, maxAge: .45, sprite: 'pink' });
+        ring(48, { speed: 145, spread: 68, slow: .72, gravity: 46, drag: .956, life: [1.35, .45], width: 3.6, head: '#ffe6f5', mid: '#ff5cb4', tail: 'rgba(255,40,140,0.52)', sprite: 'pink', shed: .48, crackle: true, trailLen: 18 });
+        ring(48, { speed: 185, spread: 75, gravity: 58, drag: .964, life: [1.15, .45], width: 1.6, head: '#ffdcef', mid: '#ff3fa4', tail: 'rgba(230,20,120,0.40)', sprite: 'pink', crackle: true, trailLen: 12 });
+      } else if (type === 'ice_chrys') {
+        flashes.push({ x, y, r: 190 * k, age: 0, maxAge: .42, sprite: 'ice' });
+        ring(112, { speed: 195, spread: 95, gravity: 60, drag: .971, life: [1.45, .6], width: 2.0, head: '#d2f2ff', mid: '#22b0ff', tail: 'rgba(30,80,255,0.52)', sprite: 'ice', shed: .28, tip: 4, tipHead: '#fff0c0', tipMid: '#ffbf3a', trailLen: 19 });
+      } else if (type === 'chrys_jade') {
+        flashes.push({ x, y, r: 190 * k, age: 0, maxAge: .42, sprite: 'jade' });
+        ring(102, { speed: 190, spread: 92, gravity: 60, drag: .971, life: [1.4, .6], width: 2.0, head: '#eafff3', mid: '#3fe18c', tail: 'rgba(15,180,110,0.46)', sprite: 'jade', shed: .28, tip: 4, tipHead: '#fff0c0', tipMid: '#ffbf3a', trailLen: 19 });
+      } else if (type === 'double_gold') {
+        flashes.push({ x, y, r: 205 * k, age: 0, maxAge: .45, sprite: 'gold' });
+        ring(52, { speed: 120, spread: 35, gravity: 50, drag: .962, life: [1.2, .4], width: 2.4, head: '#fff3d4', mid: '#ffc24a', tail: 'rgba(255,150,20,0.44)', sprite: 'gold', shed: .35, trailLen: 15 });
+        ring(105, { speed: 235, spread: 115, gravity: 92, drag: .975, life: [2.0, .9], width: 1.95, head: '#ffedc8', mid: '#ffb03e', rose: true, roseMid: '#ff6fae', roseSprite: 'pink', tail: 'rgba(255,110,40,0.42)', sprite: 'amber', shed: .65, crackle: true, trailLen: 22 });
+      } else if (type === 'double_violet') {
+        flashes.push({ x, y, r: 205 * k, age: 0, maxAge: .45, sprite: 'violet' });
+        ring(52, { speed: 120, spread: 35, gravity: 50, drag: .962, life: [1.2, .4], width: 2.4, head: '#fff3d4', mid: '#ffc24a', tail: 'rgba(255,150,20,0.44)', sprite: 'gold', shed: .35, trailLen: 15 });
+        ring(105, { speed: 235, spread: 115, gravity: 92, drag: .975, life: [2.0, .9], width: 1.95, head: '#eadfff', mid: '#9a6bff', rose: true, roseMid: '#d78bff', roseSprite: 'violet', tail: 'rgba(110,50,255,0.46)', sprite: 'ice', shed: .65, crackle: true, trailLen: 22 });
+      } else {
+        // gold brocade willow — long strands that droop into glitter rain
+        flashes.push({ x, y, r: 220 * k, age: 0, maxAge: .48, sprite: 'gold' });
+        ring(142, { speed: 195, spread: 185, gravity: 102, drag: .976, life: [2.2, 1.15], width: 1.8, widthJit: .7, head: '#fff2c4', mid: '#ffbe3c', tail: 'rgba(255,140,20,0.46)', sprite: 'gold', shed: .72, crackle: true, trailLen: 24, jitter: .12, lift: 22 });
+      }
+    }
+
+    function launch(type, x, y, size) {
+      // The rocket climbs from a lower point and breaks at (x, y).
+      const lift = rand(120, 190) * S * size;
+      const x0 = clamp(x + rand(-30, 30) * S, 8, W - 8);
+      const y0 = Math.min(H + 10, y + lift);
+      const dur = rand(.42, .62), g = 140 * S;
+      const trailLen = 10;
+      rockets.push({
+        x: x0, y: y0, vx: (x - x0) / dur, vy: (y - y0) / dur - .5 * g * dur, g,
+        type, size, age: 0, maxAge: dur,
+        tx: new Float32Array(trailLen).fill(x0), ty: new Float32Array(trailLen).fill(y0),
+        trailLen, headIdx: 0
+      });
+    }
+
+    function pickTarget() {
+      const top = poster.top || H * .125;
+      const rightW = W - poster.right;
+      const gap = poster.left - heading.right;
+      const pool = [];
+      const add = (x, y, s, w) => pool.push({ x, y, s, w });
+      if (mobile) {
+        add(rand(.14, .86) * W, rand(.16, .44) * top, rand(.55, .82), 1);
+      } else {
+        // above the poster card
+        add(rand(poster.left + poster.width * .1, poster.right - poster.width * .1), top * rand(.72, 1.08), rand(.85, 1.1), 3.4);
+        // wide top sky across the page
+        add(rand(.32, .96) * W, top * rand(.55, .95), rand(.7, .95), 2.6);
+        // right margin
+        if (rightW > 96) add(poster.right + rightW * rand(.28, .6), poster.top + poster.height * rand(.04, .5), rand(.55, .8), 3.2);
+        // gap between the title and the card
+        if (gap > 96 && heading.width) add(poster.left - gap * rand(.32, .6), poster.top + poster.height * rand(.08, .42), rand(.6, .86), 2);
+        // soft glow behind the heading
+        if (heading.width) add(rand(heading.left + heading.width * .15, heading.left + heading.width * .75), rand(.07, .32) * H, rand(.5, .72), .8);
+      }
+      let total = 0; for (const c of pool) total += c.w;
+      let roll = Math.random() * total;
+      for (const c of pool) { roll -= c.w; if (roll <= 0) return c; }
+      return pool[0];
+    }
+
+    const ORDER = ['palm_pink', 'willow_gold', 'ice_chrys', 'double_gold', 'chrys_jade', 'palm_pink', 'double_violet', 'willow_gold', 'double_gold', 'ice_chrys'];
+    function shoot() {
+      const t = pickTarget();
+      launch(ORDER[shotIdx++ % ORDER.length], t.x, t.y, t.s * rand(.92, 1.08));
+    }
+
+    function step(dt) {
+      // Rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.age += dt;
+        r.vy += r.g * dt;
+        r.x += r.vx * dt; r.y += r.vy * dt;
+        r.headIdx = (r.headIdx + 1) % r.trailLen;
+        r.tx[r.headIdx] = r.x; r.ty[r.headIdx] = r.y;
+        if (Math.random() < .65) spawnGlitter(r.x, r.y, '#ffe399', .55);
+        if (r.age >= r.maxAge) {
+          burst(r.type, r.x, r.y, S * r.size * 1.36);
+          rockets.splice(i, 1);
+        }
+      }
+      // Strands
+      for (let i = strands.length - 1; i >= 0; i--) {
+        const s = strands[i];
+        s.life -= dt;
+        if (s.life <= 0) { strands.splice(i, 1); continue; }
+        const damp = Math.pow(s.drag, dt * 60);
+        s.vx *= damp;
+        s.vy = s.vy * damp + s.gravity * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        s.acc += dt;
+        if (s.acc >= .024) {
+          s.acc = 0;
+          s.headIdx = (s.headIdx + 1) % s.trailLen;
+          s.tx[s.headIdx] = s.x; s.ty[s.headIdx] = s.y;
+        }
+        if (s.shed > 0 && Math.random() < s.shed * dt * 18) spawnGlitter(s.x, s.y, s.mid, .85);
+      }
+      // Glitter dust
+      for (let i = glitters.length - 1; i >= 0; i--) {
+        const g = glitters[i];
+        g.life -= dt;
+        if (g.life <= 0) { glitters.splice(i, 1); continue; }
+        g.vx *= .96; g.vz = 0;
+        g.vy = g.vy * .96 + 18 * S * dt;
+        g.x += g.vx * dt; g.y += g.vy * dt;
+      }
+      // Flashes
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        f.age += dt;
+        if (f.age >= f.maxAge) flashes.splice(i, 1);
+      }
+    }
+
+    function draw() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+
+      // 1. Bloom flashes
+      for (const f of flashes) {
+        const t = f.age / f.maxAge;
+        const a = Math.sin(clamp(t * 1.6, 0, 1) * Math.PI * .5) * (1 - t);
+        if (a <= .01) continue;
+        const rad = f.r * (.7 + t * .8);
+        ctx.globalAlpha = a * .62;
+        ctx.drawImage(GLOW[f.sprite], f.x - rad, f.y - rad, rad * 2, rad * 2);
+      }
+
+      // 2. Rockets with sparkling comet tails
+      for (const r of rockets) {
+        const pts = [];
+        for (let k = 0; k < r.trailLen; k++) {
+          const idx = (r.headIdx - k + r.trailLen) % r.trailLen;
+          pts.push([r.tx[idx], r.ty[idx]]);
+        }
+        for (let k = 0; k < pts.length - 1; k++) {
+          const frac = 1 - k / (pts.length - 1);
+          ctx.globalAlpha = frac * .9;
+          ctx.strokeStyle = frac > .65 ? '#fff8dd' : '#f6bc52';
+          ctx.lineWidth = Math.max(.8, 3.2 * S * frac);
+          ctx.beginPath(); ctx.moveTo(pts[k][0], pts[k][1]); ctx.lineTo(pts[k + 1][0], pts[k + 1][1]); ctx.stroke();
+        }
+        const hs = Math.max(6, 14 * S);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(GLOW.gold, r.x - hs, r.y - hs, hs * 2, hs * 2);
+      }
+
+      // 3. Strands: tail → mid → bright tip, plus a soft head glow
+      for (let i = 0; i < strands.length; i++) {
+        const s = strands[i];
+        const lr = clamp(s.life / s.maxLife, 0, 1);
+        const n = s.trailLen + 1;
+        const xs = [s.x], ys = [s.y];
+        for (let k = 0; k < s.trailLen; k++) {
+          const idx = (s.headIdx - k + s.trailLen) % s.trailLen;
+          xs.push(s.tx[idx]); ys.push(s.ty[idx]);
+        }
+        const segCount = n - 1;
+        const birth = smooth(.02, .16, 1 - lr);
+        const flicker = s.crackle && lr < .48 ? (Math.sin(time * 48 + i * 1.9) > -.25 ? 1 : .22) : 1;
+        const alphaBase = Math.min(1, Math.pow(lr, .78) * flicker * (.28 + .72 * birth) * 1.25);
+        const baseW = Math.max(.6, s.width * .8 * (.42 + .58 * lr));
+        const split1 = Math.max(1, Math.floor(segCount * .22));
+        const split2 = Math.max(split1 + 1, Math.floor(segCount * .62));
+        const stroke = (a, b, color, width, alpha) => {
+          ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha;
+          ctx.beginPath(); ctx.moveTo(xs[a], ys[a]);
+          for (let k = a + 1; k <= b; k++) ctx.lineTo(xs[k], ys[k]);
+          ctx.stroke();
+        };
+        stroke(split2 - 1, n - 1, s.tail, Math.max(.4, baseW * .45), alphaBase * .55);
+        stroke(split1 - 1, split2, s.mid, baseW * .8, alphaBase * .88);
+        stroke(0, split1, s.head, baseW * .95, alphaBase * .95);
+        const bloomR = Math.max(2, (s.width * 1.5 + 1.8) * lr);
+        ctx.globalAlpha = alphaBase * .22 * birth;
+        ctx.drawImage(GLOW[s.sprite], s.x - bloomR, s.y - bloomR, bloomR * 2, bloomR * 2);
+      }
+
+      // 4. Twinkling glitter dust
+      for (const g of glitters) {
+        const lr = clamp(g.life / g.maxLife, 0, 1);
+        const tw = Math.sin(time * 32 + g.phase) > -.2 ? 1 : .12;
+        const sz = Math.max(.8, g.size * 1.4);
+        ctx.globalAlpha = lr * tw * .88;
+        ctx.fillStyle = g.color;
+        ctx.fillRect(g.x - sz * .5, g.y - sz * .5, sz, sz);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    let last = 0;
+    function frame(now) {
+      const dt = last ? Math.min(.05, (now - last) / 1000) : .016;
+      last = now;
+      time += dt;
+      nextShot -= dt;
+      if (nextShot <= 0) {
+        if (strands.length < budget * .72) { shoot(); dirty = true; }
+        nextShot = rand(.68, 1.3) * (mobile ? 1.35 : 1);
+      }
+      if (rockets.length || strands.length || glitters.length || flashes.length) {
+        step(dt);
+        draw();
+        dirty = true;
+      } else if (dirty) {
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        dirty = false;
+      }
+      requestAnimationFrame(frame);
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measure, 120);
+    });
+    measure();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
